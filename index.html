@@ -1,0 +1,336 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hunch product roadmap</title>
+<meta name="description" content="An interactive product roadmap for Hunch clients, organised by outcome across data, creative, campaigns, insights and working from AI assistants. Each card opens the features behind an outcome, its stage, and a link to a short demo film. A Demos tab lists every demo in one grid. Also known as a roadmap wall or outcome roadmap.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE client-facing and confident: what changes for your team, honest about what is live and what is direction
+   IDEA a planning wall: five areas as lanes, outcomes as cards moving from available today towards exploring
+   PICTURE the wall itself, area lanes by horizon columns, first thing under the title; features one click deeper
+   COLOUR white ground, near-black header band, Hunch green for available now, blue rolling out, amber next, violet exploring
+   TYPE Inter Tight 600 titles, Inter text; LAYOUT black band, sticky filters, wall, drawer with features and the demo link */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0f1211);--ink:light-dark(#111513,#eef1ef);--mut:light-dark(#5b635f,#a3aca7);--line:light-dark(#e3e7e5,#28302c);--soft:light-dark(#f4f6f5,#171c1a);--band:#0b0d0c;--green:#14d172;--g-ink:light-dark(#0a7a42,#5fe3a0);--g-bg:light-dark(#e3f8ec,#12301f);--b-ink:light-dark(#1f4fc9,#8fb0ff);--b-bg:light-dark(#e5ecff,#17223f);--a-ink:light-dark(#8a5a00,#f2c46b);--a-bg:light-dark(#fdf1d8,#33270f);--v-ink:light-dark(#5a48c9,#b9adff);--v-bg:light-dark(#eeebff,#231e3d)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,h4{font-family:"Inter Tight",Inter,system-ui,sans-serif;letter-spacing:-.02em;line-height:1.1;margin:0}
+button{font:inherit;color:inherit}.wrap{max-width:1400px;margin:0 auto;padding:0 max(3vw,16px)}
+.pill{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:600;padding:2px 9px;border-radius:999px;white-space:nowrap}
+.h-now{color:var(--g-ink);background:var(--g-bg)}.h-rolling{color:var(--b-ink);background:var(--b-bg)}.h-next{color:var(--a-ink);background:var(--a-bg)}.h-explore{color:var(--v-ink);background:var(--v-bg)}
+:focus-visible{outline:3px solid var(--green);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{background:var(--band);color:#f3f6f4;padding:24px 0 0}
+.top h1{font-size:clamp(28px,3.4vw,42px);font-weight:700;text-wrap:balance}
+.top .sub{color:#b9c2bd;margin:8px 0 0;max-width:68ch;font-size:16px}
+.head{display:flex;flex-wrap:wrap;gap:16px 32px;align-items:flex-end;justify-content:space-between}
+.tally{display:flex;flex-wrap:wrap;gap:8px 22px;font-size:14px;color:#cfd7d2}
+.tally b{font-family:"Inter Tight",Inter,sans-serif;font-size:26px;color:#fff;display:block;line-height:1}
+.tally i{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px}
+.note{color:#8d9792;font-size:13px;margin:14px 0 0}
+.tabs{display:flex;gap:4px;margin-top:12px;overflow-x:auto}
+.tab{background:none;border:0;color:#b9c2bd;padding:12px 16px;font-weight:600;border-bottom:3px solid transparent;cursor:pointer;white-space:nowrap;min-height:44px}
+.tab[aria-selected=true]{color:#fff;border-bottom-color:var(--green)}
+.tools{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+.tools .wrap{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center;padding-block:12px}
+#q{font-size:16px;padding:10px 12px;border:1px solid var(--line);border-radius:8px;background:var(--soft);color:var(--ink);width:min(300px,100%);min-height:44px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;align-items:center}.chips>span{font-size:13px;color:var(--mut);margin-right:2px}
+.chip{border:1px solid var(--line);background:var(--bg);border-radius:999px;padding:6px 12px;font-size:14px;cursor:pointer;min-height:36px}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.ftog{margin-left:auto}
+@media(max-width:600px){.tools{position:static}.ftog{margin-left:0}}
+</style>
+<header class="top">
+ <div class="wrap">
+  <div class="head">
+   <div>
+    <h1>Where Hunch is going, and what it changes for your team</h1>
+    <p class="sub">Every card is an outcome: something your team gets to do faster, at more locations or with less manual work. Open a card for the features behind it and, where we have one, a demo.</p>
+   </div>
+   <div class="tally" id="tally"></div>
+  </div>
+  <p class="note">This is direction, not a schedule. The order can change, and your feedback is one of the things that changes it.</p>
+  <nav class="tabs" role="tablist" aria-label="Views">
+   <button class="tab" role="tab" id="t-roadmap" data-view="roadmap">Roadmap</button>
+   <button class="tab" role="tab" id="t-videos" data-view="videos">Demos</button>
+  </nav>
+ </div>
+</header>
+<div class="tools">
+ <div class="wrap">
+  <input id="q" type="search" placeholder="Search outcomes and features" aria-label="Search outcomes and features">
+  <div class="chips" id="who" aria-label="Show outcomes for"><span>For:</span></div>
+  <button class="chip ftog" id="ftog" aria-pressed="false">Show features on cards</button>
+ </div>
+</div>
+
+<style>
+main{padding:24px 0 64px}.view[hidden]{display:none}
+.wall{display:grid;grid-template-columns:230px repeat(4,minmax(0,1fr));gap:10px}
+.ch{position:sticky;top:69px;z-index:2;background:var(--bg);padding:6px 0 8px;font-size:14px;font-weight:600;color:var(--mut)}
+.ch .pill{font-size:14px}.ch small{display:block;font-weight:400;font-size:13px;margin-top:4px}
+.lane{border-left:5px solid var(--c);background:var(--soft);border-radius:12px;padding:14px 14px 14px 16px}
+.lane h2{font-size:20px}.lane p{margin:6px 0 0;font-size:14px;color:var(--mut)}
+.cell{background:var(--soft);border-radius:12px;padding:8px;min-height:60px}
+.card{display:block;width:100%;text-align:left;background:var(--bg);border:1px solid var(--line);border-left:4px solid var(--c);border-radius:10px;padding:11px 12px;margin-bottom:8px;cursor:pointer;transition:border-color .15s}
+.card:last-child{margin-bottom:0}.card:hover{border-color:var(--mut);border-left-color:var(--c)}
+.card h3{font-size:16px;font-weight:600;line-height:1.25}
+.card .meta{display:flex;flex-wrap:wrap;gap:4px 10px;margin-top:8px;font-size:13px;color:var(--mut)}
+.card .vid{color:var(--g-ink);font-weight:600}
+.card.dim{opacity:.28}
+.flist{list-style:none;margin:10px 0 0;padding:10px 0 0;border-top:1px solid var(--line);font-size:13px;line-height:1.35}
+.flist li{display:flex;gap:8px;margin-bottom:5px}.flist i{flex:none;width:8px;height:8px;border-radius:50%;margin-top:5px}
+.d-now{background:var(--g-ink)}.d-rolling{background:var(--b-ink)}.d-next{background:var(--a-ink)}.d-explore{background:var(--v-ink)}
+.empty{font-size:13px;color:var(--mut);padding:6px}
+@media(max-width:980px){.wall{grid-template-columns:minmax(0,1fr)}.ch{display:none}.lane{margin-top:18px}.cell{background:none;padding:0;min-height:0}.cell:empty{display:none}.cell::before{content:attr(data-h);display:block;font-size:13px;font-weight:600;color:var(--mut);margin:8px 0 6px}.cell.none{display:none}}
+</style>
+<main class="wrap">
+<section class="view" id="v-roadmap" aria-labelledby="t-roadmap">
+ <div class="wall" id="wall"></div>
+</section>
+
+<style>
+.vintro{margin-bottom:18px}.vintro h2{font-size:clamp(24px,2.6vw,30px)}.vintro p{margin:6px 0 0;color:var(--mut);max-width:68ch;font-size:15px}
+.vgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:16px}
+.vt{border:1px solid var(--line);border-radius:14px;overflow:hidden;background:var(--bg);display:flex;flex-direction:column}
+.thumb{aspect-ratio:16/9;background:linear-gradient(135deg,var(--c),#0b0d0c 78%);position:relative;display:flex;align-items:flex-end;padding:12px;color:#fff;font-size:13px;font-weight:600}
+.thumb .play{position:absolute;left:50%;top:44%;transform:translate(-50%,-50%);width:58px;height:58px;border-radius:50%;background:rgba(255,255,255,.16);border:2px solid rgba(255,255,255,.7)}
+.thumb .play::after{content:"";position:absolute;left:22px;top:16px;border-left:18px solid #fff;border-top:12px solid transparent;border-bottom:12px solid transparent}
+.vt.soon .thumb{filter:saturate(.35)}.vt.soon .play{opacity:.45}
+.vb{padding:12px 14px 14px;display:flex;flex-direction:column;gap:8px;flex:1}
+.vb h3{font-size:16px;font-weight:600;line-height:1.25}
+.vb .row{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:auto;font-size:14px}
+.watch{color:var(--g-ink);font-weight:600;text-decoration:none}.watch:hover{text-decoration:underline}
+.lk{background:none;border:0;padding:0;text-decoration:underline;cursor:pointer;color:var(--mut);font-size:14px}
+</style>
+<section class="view" id="v-videos" aria-labelledby="t-videos" hidden>
+ <div class="vintro"><h2>Demos</h2><p>Short films of the outcomes on the roadmap. Each opens in a new tab. Outcomes without a demo yet are marked coming soon.</p></div>
+ <div class="vgrid" id="vgrid"></div>
+</section>
+</main>
+
+<style>
+.scrim{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:20}
+.drawer{position:fixed;top:0;right:0;bottom:0;width:min(680px,100%);background:var(--bg);z-index:21;overflow-y:auto;box-shadow:-8px 0 30px rgba(0,0,0,.25);padding:22px clamp(16px,3vw,32px) 48px}
+.scrim[hidden],.drawer[hidden]{display:none}
+.dh{display:flex;justify-content:space-between;gap:16px;align-items:flex-start}
+.dh .area{font-size:14px;font-weight:600;color:var(--c)}
+.dh h2{font-size:clamp(24px,3vw,30px);margin-top:6px;text-wrap:balance}
+.x{border:1px solid var(--line);background:var(--bg);border-radius:10px;width:44px;height:44px;font-size:24px;cursor:pointer;flex:none}
+.dmeta{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;margin:12px 0 18px;font-size:14px;color:var(--mut)}
+.ba{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.ba div{border-radius:12px;padding:14px;font-size:15px}.ba b{display:block;font-size:13px;margin-bottom:4px}
+.ba .bef{background:var(--soft)}.ba .aft{background:var(--g-bg)}.ba .aft b{color:var(--g-ink)}
+.drawer h3{font-size:17px;margin:22px 0 8px}
+.ftab{width:100%;border-collapse:collapse;font-size:15px}
+.ftab td{border-top:1px solid var(--line);padding:9px 6px;vertical-align:top}.ftab td:last-child{text-align:right;white-space:nowrap}
+.ftab small{display:block;color:var(--mut);font-size:13px}
+.proof{border:1px solid var(--line);border-radius:12px;padding:12px 14px;font-size:15px}.proof b{font-family:"Inter Tight",Inter,sans-serif}
+.player{position:relative;aspect-ratio:16/9;border-radius:12px;overflow:hidden;background:#000;margin-bottom:8px}.player iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.demo{display:flex;align-items:center;gap:14px;border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+.demo .thumb{width:120px;flex:none;border-radius:8px;padding:0}.demo .play{width:34px;height:34px}.demo .play::after{left:12px;top:8px;border-left-width:11px;border-top-width:8px;border-bottom-width:8px}
+.rel{display:flex;flex-wrap:wrap;gap:6px}.rel button{border:1px solid var(--line);background:var(--bg);border-radius:8px;padding:6px 10px;font-size:14px;cursor:pointer;text-align:left;min-height:36px}
+.ask{margin-top:24px;background:var(--soft);border-radius:12px;padding:14px;font-size:15px;color:var(--mut)}
+@media(max-width:560px){.ba{grid-template-columns:minmax(0,1fr)}}
+</style>
+<div class="scrim" id="scrim" hidden></div>
+<aside class="drawer" id="drawer" role="dialog" aria-modal="true" aria-labelledby="dtitle" hidden></aside>
+
+<script>
+{
+/* Horizons. now = available today; rolling = live for some clients or in limited release; next = planned and in build; explore = shaping, open to feedback */
+const H={now:['Available now','You can use it today'],rolling:['Rolling out','Live for some teams or in limited release'],next:['Next','Planned and being built'],explore:['Exploring','Shaping it now, with your input']};
+const HK=Object.keys(H);
+const WHO={loc:'Multi-location brands',cat:'Catalog advertisers',agency:'Agencies'};
+
+/* Areas, in the order work flows through Hunch */
+const AREAS=[
+ {id:'data',name:'Your business data',c:'#0f8a7e',line:'Stores and product feeds, connected once and kept current.'},
+ {id:'creative',name:'Creative',c:'#e0552c',line:'One template for every product, location and size.'},
+ {id:'campaigns',name:'Campaigns',c:'#4b55c9',line:'Structure built from your data, launched and kept in step.'},
+ {id:'insights',name:'Insights',c:'#c2307a',line:'One place to see what moved, and act on it.'},
+ {id:'anywhere',name:'Work where you are',c:'#3f6f5a',line:'Use Hunch from Claude and other AI assistants, then finish in the app.'}
+];
+
+/* Demo links. Paste a video URL (YouTube, Vimeo, Loom, Drive) next to an outcome id to show it on the card and in Demos. */
+const VIDEOS={
+ 'studio-ai':'https://youtu.be/cu2aMP4ur3s',
+ 'dpa':'https://youtu.be/aUL-DMh9fKw',
+ 'loc-creative':'https://youtu.be/liBuDYUiRLY',
+ 'ask':'https://youtu.be/2qdMRZin7Z4',
+ 'board':'https://youtu.be/RN4fzC0I5sc',
+ 'loc-insights':'https://youtu.be/KRM61Yxke2g',
+ 'creative-insights':'https://youtu.be/TpfgV4wev4M',
+ 'product-insights':'https://youtu.be/7P0goq2zt6U',
+ 'act':'https://youtu.be/SaJSwaX0gtI',
+ 'loc-launch':'https://youtu.be/15EaDR7i4Ys',
+ 'insert':'https://youtu.be/j3PaRtIafx4',
+ 'signals':'https://youtu.be/8Hp8qHGLSKM',
+ 'manage':'https://youtu.be/ErOxNd0ofpU',
+ 'loc-data':'https://youtu.be/h1opF5AWEE0',
+ 'catalog-any':'https://youtu.be/vDFOh2WlbLs',
+ 'catalog-scale':'https://youtu.be/ghGE7ZEOx14',
+ 'claude-run':'https://youtu.be/xryY5vYxxBA',
+ 'handover':'https://youtu.be/m6hZh4PfU9U',
+ 'selfserve':'https://youtu.be/-oYOp_UntdE'
+};
+
+/* Outcomes. f = features: [name, horizon, note] */
+const O=[
+ {id:'loc-data',a:'data',h:'rolling',who:['loc','agency'],t:'Start localization from a list of your locations',
+  bef:'Location sheets and targeting rules differ by network, so localization starts with days of setup.',
+  aft:'Paste a list or connect a file. Every location is matched to Meta targeting, with its own Page and Instagram identity.',
+  f:[['Add and edit locations','rolling'],['Import locations from a file or feed','rolling'],['Match each location to Meta targeting automatically','rolling'],['Page and Instagram identity per location','rolling'],['Group locations with labels','next'],['Keep locations in sync with a live source','next'],['Find your locations from your website','explore'],['Clean and check location data with AI','explore']],rel:['loc-creative','loc-launch']},
+ {id:'catalog-any',a:'data',h:'explore',who:['cat','agency'],t:'Build a catalog from any data, not only a product feed',
+  bef:'Catalog ads need a clean product feed. Fixtures, shows, events and listings need custom work.',
+  aft:'Bring a standard feed, an existing Meta catalog or a non-standard source, and Hunch builds the catalog with you, step by step.',
+  f:[['Build from a standard product feed','now'],['Take over an existing Meta catalog','now'],['Build from third-party and non-standard data','now','With our solutions team today'],['Guided catalog building in a conversation','explore'],['Catalogs for sports, streaming and events','explore']],rel:['catalog-scale','dpa']},
+ {id:'catalog-scale',a:'data',h:'explore',who:['cat'],t:'Improve your whole catalog in a few steps',
+  bef:'Catalog changes happen item by item, or not at all.',
+  aft:'Make catalog-wide changes, upgrade or translate product copy with AI, and approve items one by one where that matters.',
+  f:[['Product sets and Smart Product Sets from performance','now'],['Catalog-wide changes such as margin rules','explore'],['Upgrade or translate product copy with AI','explore'],['Review and approve items one by one','explore','For event and listing catalogs'],['Extra product fields your creative can use','explore']],rel:['catalog-any','product-insights'],
+  proof:['Djak Sport','36x ROAS on a Best Converters Smart Set, against a 17.6x baseline.']},
+ {id:'dpa',a:'creative',h:'now',who:['cat'],t:'Every product gets on-brand image and video',
+  bef:'Catalog ads look generic, and video for every product is out of reach.',
+  aft:'One template turns every product in your feed into a branded image and video, refreshed as prices and stock change.',
+  f:[['Templates applied to every product','now'],['Catalog product video','now'],['Background removal and colour matching','now'],['Enriched feeds published to each network','now'],['Feed enrichment that shapes the creative','explore']],rel:['studio-ai','selfserve'],
+  proof:['Academy Sports + Outdoors','2.3x incremental ROAS in a Meta Conversion Lift Study.']},
+ {id:'studio-ai',a:'creative',h:'rolling',who:['cat','loc','agency'],t:'Brief in, editable template out',
+  bef:'Every template starts from a PSD, a Figma file or a blank canvas.',
+  aft:'Describe the goal. Studio builds an on-brand, fully editable template from your brand kit and catalog, and checks it on your hardest products first.',
+  f:[['Templates from PSD, Figma or scratch','now'],['Templates built from a brief','rolling','Limited release'],['Brand kit, inspiration and website read in','rolling'],['Video templates','next'],['Change a template by prompt and generate variations','explore']],rel:['dpa','loc-creative']},
+ {id:'loc-creative',a:'creative',h:'rolling',who:['loc','agency'],t:'Every location gets its own version',
+  bef:'Localization often stops at swapping the city name.',
+  aft:'One creative becomes a finished version per location: copy, links, identity and media, with AI writing copy that fits each place.',
+  f:[['Creatives in every format','rolling'],['Copy, links and identity per location','rolling'],['Templates with per-location text and images','rolling'],['Video templates per location','next'],['AI copy written for each location','next'],['Bring in an existing creative sheet','next']],rel:['loc-data','loc-launch']},
+ {id:'loc-launch',a:'campaigns',h:'now',who:['loc','agency'],t:'From location list to live local campaigns',
+  bef:'Building an ad set per location by hand stops scaling after a handful.',
+  aft:'Hunch builds the structure from your locations and creative, launches it, and keeps every campaign tied to its location as the list changes.',
+  f:[['One campaign or many, from the same locations','now'],['Campaigns stay tied to their locations','now'],['Choose which locations each level uses','now'],['Library creatives, or ads built in place','now'],['Sheet-based Automated Ads','now'],['Lead ads','next']],rel:['loc-creative','signals','loc-insights'],
+  proof:['Gym Group','240 gyms, 25% lower CPA and 55% more bookings.']},
+ {id:'insert',a:'campaigns',h:'now',who:['cat','loc','agency'],t:'Add ads to the campaigns you already run',
+  bef:'Some teams want Hunch ads without handing over their campaign structure.',
+  aft:'Ads from a template or a plan go straight into the campaigns you already run.',
+  f:[['Insert automated ads into existing campaigns','now'],['Insert catalog ads into existing campaigns','now'],['Insert ads from a conversation in Claude','next'],['A new insert editor','next']],rel:['manage','selfserve']},
+ {id:'signals',a:'campaigns',h:'now',who:['loc'],t:'Let weather and live data decide which ad runs',
+  bef:'Weather campaigns are built client by client.',
+  aft:'Each location runs the ad that matches its current conditions, checked every hour, while the others pause. A default ad runs when no condition matches.',
+  f:[['Weather-driven ads per location','now','Set up with our team'],['Self-serve setup and monitoring','next'],['Signals beyond weather','explore']],rel:['loc-launch']},
+ {id:'manage',a:'campaigns',h:'now',who:['cat','loc','agency'],t:'Change many campaigns at once, safely',
+  bef:'Bulk changes in Ads Manager are slow, and one wrong budget can go live unnoticed.',
+  aft:'Edit campaigns, budgets and ads in bulk, let rules handle the routine, and catch mistakes before they reach Meta.',
+  f:[['Edit campaigns, budgets and ads in bulk','now'],['Rules that handle routine changes','now'],['Duplicate and move ads between campaigns','next'],['Confirm spend changes before they apply','next'],['Catch wrong budget changes before they sync','explore']],rel:['act','insert'],
+  proof:['Getir','5x faster launches, from 4 to 41 campaigns running at once.']},
+ {id:'ask',a:'insights',h:'rolling',who:['cat','loc','agency'],t:'Ask a question, get the answer and the report',
+  bef:'Answers live in exports, spreadsheets and someone’s Monday morning.',
+  aft:'Ask in plain words. The answer comes back as a chart or table you can add to a report and share.',
+  f:[['Reporting on Meta campaigns','now'],['Google Analytics blended in','now'],['Build reports by asking','rolling'],['More networks','next'],['Schedule and share reports','explore']],rel:['board','act']},
+ {id:'board',a:'insights',h:'next',who:['cat','loc','agency'],t:'One board, from campaign down to creative, product and location',
+  bef:'Campaign results, creative results and product results sit in different places.',
+  aft:'Start at campaign performance and drill into the creative, products and locations behind it, on one board.',
+  f:[['Start from campaign performance','now'],['Drill into creative','next'],['Drill into products and product sets','next'],['Drill into locations','next'],['Product insights on the same board','next']],rel:['ask','creative-insights','loc-insights','product-insights']},
+ {id:'loc-insights',a:'insights',h:'next',who:['loc','agency'],t:'See which locations win and which drain budget',
+  bef:'Meta reports ad sets. You think in stores, gyms and restaurants.',
+  aft:'Results come back per location, so you can compare locations and move budget to the ones that earn it.',
+  f:[['Results by location','next'],['Compare locations','next'],['Location insights next to your location data','explore']],rel:['loc-launch','board','act']},
+ {id:'creative-insights',a:'insights',h:'next',who:['cat','loc','agency'],t:'Spot tired creative before it costs you',
+  bef:'Meta shows nothing at template level, and fatigue shows up after the money is spent.',
+  aft:'See results per template and per localized version, with fatigue flagged from Meta’s own signals.',
+  f:[['Results per catalog template','next'],['Results per localized version','next'],['Creative drill-downs','next'],['Fatigue alerts from Meta’s own signals','next'],['Which design elements drive results','explore']],rel:['board','studio-ai']},
+ {id:'product-insights',a:'insights',h:'next',who:['cat'],t:'Product performance in the same place as everything else',
+  bef:'Product insights sit apart from campaign reporting.',
+  aft:'Product and product-set results live on the main board, with alerts when your catalog’s health drops.',
+  f:[['Performance by product','now'],['Product sets built from performance','now'],['Product insights on the main board','next'],['Results per product set','next'],['Catalog health alerts','next']],rel:['board','catalog-scale']},
+ {id:'act',a:'insights',h:'next',who:['cat','loc','agency'],t:'Act on an insight without switching tools',
+  bef:'An insight means a note, a ticket and a trip to another screen.',
+  aft:'Approve the suggested change where you read it: budgets, ads, campaigns or product sets. Hunch applies it.',
+  f:[['Change campaigns, budgets and ads from an insight','next'],['Change catalogs and product sets from an insight','next'],['Insights shown inside locations, creative and catalogs','explore']],rel:['ask','manage']},
+ {id:'claude-run',a:'anywhere',h:'rolling',who:['cat','loc','agency'],t:'Run Hunch from a conversation in Claude',
+  bef:'Every task means opening the app and clicking through it.',
+  aft:'Ask in Claude to build localized campaigns, design templates for your catalog, or check and change live campaigns. Hunch does the work in your account.',
+  f:[['Build localized campaigns in a conversation','rolling'],['Design catalog templates in a conversation','rolling'],['Check and change live campaigns from chat','rolling','Beta'],['Insert ads into existing campaigns from chat','next'],['Query your Hunch data from other tools','next']],rel:['handover','selfserve']},
+ {id:'handover',a:'anywhere',h:'next',who:['cat','loc','agency'],t:'Anything built in a conversation opens in the app for hands-on edits',
+  bef:'What an assistant builds is hard to inspect or adjust by hand.',
+  aft:'Every campaign and template built in a conversation opens in Campaign Editor or Studio, ready for hands-on changes.',
+  f:[['Open campaigns in Campaign Editor','now'],['Open templates in Studio','now'],['Edit locations and structure on campaigns built in conversation','next']],rel:['claude-run']},
+ {id:'selfserve',a:'anywhere',h:'next',who:['cat'],t:'Run catalog ads end to end from one assistant',
+  bef:'Smaller catalog advertisers need our team to get started.',
+  aft:'Catalog, template, launch and results in one conversation, with Studio and the insert editor for hands-on work.',
+  f:[['One assistant from catalog to results','next'],['Results scoped to what the assistant built','next']],rel:['dpa','claude-run','insert']}
+];
+
+const $=s=>document.querySelector(s),esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const byId=Object.fromEntries(O.map(o=>[o.id,o])),aById=Object.fromEntries(AREAS.map(a=>[a.id,a]));
+const vid=id=>(VIDEOS[id]||'').trim();
+const ytid=u=>{const m=String(u).match(/(?:youtu\.be\/|v=|embed\/|shorts\/)([\w-]{11})/);return m?m[1]:''};
+const thumbBg=v=>{const y=ytid(v);return y?`background-image:linear-gradient(180deg,rgba(0,0,0,0) 50%,rgba(0,0,0,.65)),url(https://i.ytimg.com/vi/${y}/hqdefault.jpg);background-size:cover;background-position:center;`:''};
+const state={q:'',who:new Set(),feat:false};
+try{state.feat=localStorage.getItem('hcr-feat')==='1';}catch(e){}
+const hp=k=>`<span class="pill h-${k}">${H[k][0]}</span>`;
+const match=o=>{if(state.who.size&&!o.who.some(w=>state.who.has(w)))return false;if(!state.q)return true;
+ return [o.t,o.bef,o.aft,...o.f.map(f=>f[0])].join(' ').toLowerCase().includes(state.q);};
+
+$('#tally').innerHTML=HK.map(k=>`<div><b>${O.filter(o=>o.h===k).length}</b><i class="d-${k}"></i>${H[k][0].toLowerCase()}</div>`).join('');
+$('#who').innerHTML+=Object.entries(WHO).map(([k,v])=>`<button class="chip" data-who="${k}" aria-pressed="false">${v}</button>`).join('');
+
+function card(o){const a=aById[o.a],v=vid(o.id);
+ return `<button class="card${match(o)?'':' dim'}" style="--c:${a.c}" data-open="${o.id}"><h3>${esc(o.t)}</h3><div class="meta"><span>${o.f.length} features</span>${v?'<span class="vid">▶ Demo</span>':''}</div>${state.feat?`<ul class="flist">${o.f.map(f=>`<li><i class="d-${f[1]}" title="${H[f[1]][0]}"></i><span>${esc(f[0])}</span></li>`).join('')}</ul>`:''}</button>`;}
+function renderWall(){
+ let h='<div class="ch"></div>'+HK.map(k=>`<div class="ch">${hp(k)}<small>${H[k][1]}</small></div>`).join('');
+ AREAS.forEach(a=>{h+=`<div class="lane" style="--c:${a.c}"><h2>${esc(a.name)}</h2><p>${esc(a.line)}</p></div>`;
+  HK.forEach(k=>{const os=O.filter(o=>o.a===a.id&&o.h===k);h+=`<div class="cell${os.length?'':' none'}" data-h="${H[k][0]}">${os.map(card).join('')}</div>`;});});
+ $('#wall').innerHTML=h;$('#ftog').setAttribute('aria-pressed',state.feat);$('#ftog').textContent=state.feat?'Hide features on cards':'Show features on cards';}
+function renderVideos(){
+ const list=[...O].sort((x,y)=>(vid(y.id)?1:0)-(vid(x.id)?1:0));
+ $('#vgrid').innerHTML=list.filter(match).map(o=>{const a=aById[o.a],v=vid(o.id);
+  return `<div class="vt${v?'':' soon'}" style="--c:${a.c}"><div class="thumb"${v?` data-open="${o.id}" role="button" tabindex="0" aria-label="Play demo: ${esc(o.t)}" style="cursor:pointer;${thumbBg(v)}"`:''}><span class="play"></span>${esc(a.name)}</div><div class="vb"><h3>${esc(o.t)}</h3><div class="row">${v?`<a class="watch" href="${esc(v)}" target="_blank" rel="noopener">Watch the demo ↗</a>`:'<span style="color:var(--mut)">Demo coming soon</span>'}<button class="lk" data-open="${o.id}">Details</button></div></div></div>`;}).join('')||'<p class="empty">No outcomes match these filters.</p>';}
+
+let lastFocus=null;
+function openCard(id){const o=byId[id];if(!o)return;const a=aById[o.a],v=vid(id);
+ const counts=HK.map(k=>[k,o.f.filter(f=>f[1]===k).length]).filter(x=>x[1]);
+ $('#drawer').innerHTML=`<div class="dh" style="--c:${a.c}"><div><span class="area">${esc(a.name)}</span><h2 id="dtitle">${esc(o.t)}</h2></div><button class="x" id="close" aria-label="Close">×</button></div>
+ <div class="dmeta">${hp(o.h)}<span>For ${o.who.map(w=>WHO[w]).join(', ')}</span></div>
+ <div class="ba"><div class="bef"><b>Today</b>${esc(o.bef)}</div><div class="aft"><b>With this</b>${esc(o.aft)}</div></div>
+ <h3>Features behind it</h3><p style="margin:0 0 6px;font-size:14px;color:var(--mut)">${counts.map(([k,n])=>`${n} ${H[k][0].toLowerCase()}`).join(' · ')}</p>
+ <table class="ftab"><tbody>${o.f.map(f=>`<tr><td>${esc(f[0])}${f[2]?`<small>${esc(f[2])}</small>`:''}</td><td>${hp(f[1])}</td></tr>`).join('')}</tbody></table>
+ ${o.proof?`<h3>In practice</h3><div class="proof"><b>${esc(o.proof[0])}:</b> ${esc(o.proof[1])}</div>`:''}
+ <h3>Demo</h3>${v&&ytid(v)?`<div class="player"><iframe src="https://www.youtube-nocookie.com/embed/${ytid(v)}?rel=0&modestbranding=1" title="${esc(o.t)} demo" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen loading="lazy"></iframe></div><a class="watch" href="${esc(v)}" target="_blank" rel="noopener">Open on YouTube ↗</a>`:`<div class="demo" style="--c:${a.c}"><div class="thumb"><span class="play"></span></div>${v?`<a class="watch" href="${esc(v)}" target="_blank" rel="noopener">Watch the demo ↗</a>`:'<span style="color:var(--mut);font-size:15px">A demo for this outcome is coming soon.</span>'}</div>`}
+ <h3>Related outcomes</h3><div class="rel">${o.rel.map(r=>`<button data-open="${r}">${esc(byId[r].t)}</button>`).join('')}</div>
+ <div class="ask">Would this change how your team works? Tell your Hunch contact. What you need moves things up this roadmap.</div>`;
+ $('#scrim').hidden=false;$('#drawer').hidden=false;$('#drawer').scrollTop=0;$('#close').focus();}
+function closeCard(){$('#scrim').hidden=true;$('#drawer').hidden=true;if(lastFocus&&lastFocus.focus)lastFocus.focus();lastFocus=null;}
+
+const VIEWS=['roadmap','videos'];
+function setView(v,push){if(!VIEWS.includes(v))v='roadmap';
+ document.querySelectorAll('.tab').forEach(t=>t.setAttribute('aria-selected',t.dataset.view===v));
+ document.querySelectorAll('.view').forEach(s=>s.hidden=s.id!=='v-'+v);
+ if(push&&location.hash!=='#'+v){try{history.replaceState(null,'','#'+v);}catch(e){location.hash=v;}}}
+function renderAll(){renderWall();renderVideos();}
+
+document.addEventListener('click',e=>{
+ const t=e.target.closest('[data-open],[data-view],[data-who],#ftog,#close,#scrim');if(!t)return;
+ if(t.id==='close'||t.id==='scrim')return closeCard();
+ if(t.id==='ftog'){state.feat=!state.feat;try{localStorage.setItem('hcr-feat',state.feat?'1':'0');}catch(err){}renderWall();return;}
+ if(t.dataset.view)return setView(t.dataset.view,true);
+ if(t.dataset.who){const k=t.dataset.who;state.who.has(k)?state.who.delete(k):state.who.add(k);t.setAttribute('aria-pressed',state.who.has(k));return renderAll();}
+ if(t.dataset.open){if($('#drawer').hidden)lastFocus=t;openCard(t.dataset.open);}
+});
+$('#q').addEventListener('input',e=>{state.q=e.target.value.trim().toLowerCase();renderAll();});
+document.addEventListener('keydown',e=>{const t=e.target.closest&&e.target.closest('[role=button][data-open]');if(t&&(e.key==='Enter'||e.key===' ')){e.preventDefault();lastFocus=t;openCard(t.dataset.open);}});
+document.addEventListener('keydown',e=>{if($('#drawer').hidden)return;if(e.key==='Escape')closeCard();
+ if(e.key==='Tab'){const f=[...$('#drawer').querySelectorAll('button,a')];if(!f.length)return;const a=f[0],z=f[f.length-1];
+  if(e.shiftKey&&document.activeElement===a){e.preventDefault();z.focus();}else if(!e.shiftKey&&document.activeElement===z){e.preventDefault();a.focus();}}});
+window.addEventListener('hashchange',()=>setView(location.hash.slice(1),false));
+renderAll();setView(location.hash.slice(1)||'roadmap',false);
+}
+</script>
+</body>
+</html>
