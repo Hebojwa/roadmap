@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Hunch product roadmap</title>
+<meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="description" content="An interactive product roadmap for Hunch clients, organised by outcome across data, creative, campaigns, insights and working from AI assistants. Each card opens the features behind an outcome, its stage, and a link to a short demo film. A Demos tab lists every demo in one grid. Also known as a roadmap wall or outcome roadmap.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
@@ -302,7 +303,7 @@ function openCard(id){const o=byId[id];if(!o)return;const a=aById[o.a],v=vid(id)
  <h3>Features behind it</h3><p style="margin:0 0 6px;font-size:14px;color:var(--mut)">${counts.map(([k,n])=>`${n} ${H[k][0].toLowerCase()}`).join(' · ')}</p>
  <table class="ftab"><tbody>${o.f.map(f=>`<tr><td>${esc(f[0])}${f[2]?`<small>${esc(f[2])}</small>`:''}</td><td>${hp(f[1])}</td></tr>`).join('')}</tbody></table>
  ${o.proof?`<h3>In practice</h3><div class="proof"><b>${esc(o.proof[0])}:</b> ${esc(o.proof[1])}</div>`:''}
- <h3>Demo</h3>${v&&ytid(v)?`<div class="player"><iframe src="https://www.youtube-nocookie.com/embed/${ytid(v)}?rel=0&modestbranding=1" title="${esc(o.t)} demo" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen loading="lazy"></iframe></div><a class="watch" href="${esc(v)}" target="_blank" rel="noopener">Open on YouTube ↗</a>`:`<div class="demo" style="--c:${a.c}"><div class="thumb"><span class="play"></span></div>${v?`<a class="watch" href="${esc(v)}" target="_blank" rel="noopener">Watch the demo ↗</a>`:'<span style="color:var(--mut);font-size:15px">A demo for this outcome is coming soon.</span>'}</div>`}
+ <h3>Demo</h3>${v&&ytid(v)&&location.protocol==='file:'?`<a class="player" href="${esc(v)}" target="_blank" rel="noopener" style="display:block;${thumbBg(v)}" aria-label="Watch on YouTube"></a><a class="watch" href="${esc(v)}" target="_blank" rel="noopener">Watch on YouTube ↗</a>`:v&&ytid(v)?`<div class="player"><iframe referrerpolicy="strict-origin-when-cross-origin" src="https://www.youtube-nocookie.com/embed/${ytid(v)}?rel=0&modestbranding=1" title="${esc(o.t)} demo" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen loading="lazy"></iframe></div><a class="watch" href="${esc(v)}" target="_blank" rel="noopener">Open on YouTube ↗</a>`:`<div class="demo" style="--c:${a.c}"><div class="thumb"><span class="play"></span></div>${v?`<a class="watch" href="${esc(v)}" target="_blank" rel="noopener">Watch the demo ↗</a>`:'<span style="color:var(--mut);font-size:15px">A demo for this outcome is coming soon.</span>'}</div>`}
  <h3>Related outcomes</h3><div class="rel">${o.rel.map(r=>`<button data-open="${r}">${esc(byId[r].t)}</button>`).join('')}</div>
  <div class="ask">Would this change how your team works? Tell your Hunch contact. What you need moves things up this roadmap.</div>`;
  $('#scrim').hidden=false;$('#drawer').hidden=false;$('#drawer').scrollTop=0;$('#close').focus();}
